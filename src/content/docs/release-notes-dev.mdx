@@ -18,9 +18,8 @@ This release has a handful of small fixes and type annotation cleanups.
 
 ### Fixes
 
-- **Fixed the health check view**, which returned an unawaited coroutine instead of a response with recent versions
-  of `django-health-check`. The view's `get` handler is now async.
 - **The AI chat and group chat websocket consumers now ignore non-text frames** instead of raising an error.
 - **The AI images example now shows an error when OpenAI returns no images**, matching the Gemini behavior.
+- The health check view's `get` handler is now async, matching the async view in `django-health-check`.
 - Admin classes now use `@admin.display` instead of setting attributes on the display functions.
 - Assorted type annotation fixes, and replaced a few deprecated typing and `asgiref` usages.
