@@ -20,6 +20,10 @@ This release has a handful of small fixes and type annotation cleanups.
 
 - **The AI chat and group chat websocket consumers now ignore non-text frames** instead of raising an error.
 - **The AI images example now shows an error when OpenAI returns no images**, matching the Gemini behavior.
+- **Ecommerce products with no default price in Stripe no longer cause an attribute error.**
+  The store page shows a blank price, and trying to purchase one raises a clear error.
+- Subscription pages now render a missing item price or next invoice date as blank.
 - The health check view's `get` handler is now async, matching the async view in `django-health-check`.
 - Admin classes now use `@admin.display` instead of setting attributes on the display functions.
-- Assorted type annotation fixes, and replaced a few deprecated typing and `asgiref` usages.
+- Assorted type annotation fixes across the teams, subscriptions and ecommerce apps and their tests,
+  and replaced a few deprecated typing and `asgiref` usages.
