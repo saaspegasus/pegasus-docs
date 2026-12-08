@@ -14,7 +14,16 @@ To try these features early, see the [Early Access Program](/early-access/).
 
 ---
 
-This release has a handful of small fixes and type annotation cleanups.
+This release tightens access control for AI agents and tools, along with a handful of small fixes and type annotation cleanups.
+
+### AI agent access control
+
+- **Admin-only agents are now enforced everywhere a chat can start.** The new `AgentTypes.is_available_to(user)`
+  check is used by the `start_chat` view, the websocket chat consumer, and `ChatSession`.
+  Stored chats are checked too, so a non-superuser can't reopen an existing admin chat.
+- **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
+  A wrapped toolset can be given to any agent, and its tools are only offered to the model when the user is a superuser.
+- The email toolset is now superuser-only, and the weather agent includes it, so superusers can email forecasts.
 
 ### Fixes
 
