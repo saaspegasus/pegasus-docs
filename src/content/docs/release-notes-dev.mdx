@@ -14,7 +14,23 @@ To try these features early, see the [Early Access Program](/early-access/).
 
 ---
 
-This release tightens access control for AI agents and tools, along with a handful of small fixes and type annotation cleanups.
+This release merges the example chat and weather agents into a single assistant agent and tightens access control for AI agents and tools, along with a handful of small fixes and type annotation cleanups.
+
+### A single assistant agent
+
+- **The "chat" (no tools) and "weather" agent types are replaced by a single `ASSISTANT` agent**, which has the
+  weather, email (superusers only), and user profile tools. It is the default agent for new chats.
+- The chat home page now has a single "New Chat" button instead of separate chat and agent buttons.
+
+**Upgrade notes:** existing chats with an `agent_type` of `chat` or `weather` keep working, because unknown agent
+types fall back to the assistant agent. To update the stored values (e.g. so they display correctly in the admin),
+run this in a Django shell:
+
+```python
+from apps.chat.models import Chat
+
+Chat.objects.filter(agent_type__in=["chat", "weather"]).update(agent_type="assistant")
+```
 
 ### AI agent access control
 
@@ -23,7 +39,7 @@ This release tightens access control for AI agents and tools, along with a handf
   Stored chats are checked too, so a non-superuser can't reopen an existing admin chat.
 - **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
   A wrapped toolset can be given to any agent, and its tools are only offered to the model when the user is a superuser.
-- The email toolset is now superuser-only, and the weather agent includes it, so superusers can email forecasts.
+- The email toolset is now superuser-only, so it can be given to the assistant agent without exposing it to other users.
 
 ### Fixes
 
