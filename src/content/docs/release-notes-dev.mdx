@@ -14,7 +14,7 @@ To try these features early, see the [Early Access Program](/early-access/).
 
 ---
 
-This release merges the example chat and weather agents into a single assistant agent and tightens access control for AI agents and tools, along with a handful of small fixes and type annotation cleanups.
+This release merges the example chat and weather agents into a single assistant agent and tightens access control for AI agents and tools, along with upgraded Python dependencies and a handful of small fixes and type annotation cleanups.
 
 ### A single assistant agent
 
@@ -41,6 +41,11 @@ Chat.objects.filter(agent_type__in=["chat", "weather"]).update(agent_type="assis
   A wrapped toolset can be given to any agent, and its tools are only offered to the model when the user is a superuser.
 - The email toolset is now superuser-only, so it can be given to the assistant agent without exposing it to other users.
 
+### Dependency upgrades
+
+- **Upgraded Python dependencies**, including **sentry-sdk 3**.
+  Sentry 3 removed the `django` extra, so the requirement is now `sentry-sdk` instead of `sentry-sdk[django]`.
+
 ### Fixes
 
 - **The AI chat and group chat websocket consumers now ignore non-text frames** instead of raising an error.
@@ -52,3 +57,5 @@ Chat.objects.filter(agent_type__in=["chat", "weather"]).update(agent_type="assis
 - Admin classes now use `@admin.display` instead of setting attributes on the display functions.
 - Assorted type annotation fixes across the teams, subscriptions and ecommerce apps and their tests,
   and replaced a few deprecated typing and `asgiref` usages.
+  `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
+- The user locale middleware no longer sets the language cookie when no language is active.
