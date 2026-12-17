@@ -99,10 +99,10 @@ For all logged-in pages, you can add it to the `app_base.html` file.
 As of version 2025.9.1, Pegasus includes a set of example agents that you can use as a foundation for building
 your own agents. These agents are built with [Pydantic AI](https://docs.pydantic-ai.com/), and include:
 
-- A weather and location lookup agent, with tools to do geo-lookups and access current weather information.
+- A general-purpose assistant agent (the default for new chats), with tools to do geo-lookups, access current weather
+  information, read and update the user's profile, and send emails (superusers only).
 - A chatbot to interact with employee application data models, with tools to work with employee data.
 - A chatbot to interact with your database (superusers only), with read-only tools to explore the schema and run SQL queries.
-- A tool to send emails.
 
 For more information on these agents and how they work, you can watch this video:
 
@@ -134,10 +134,27 @@ def rename(user: CustomUser, params: RenameParams) -> dict:
 To give app tools to an agent, wrap them in a toolset with `app_toolset`:
 
 ```python
-_get_agent([weather_toolset, app_toolset(PROFILE_TOOLS)])
+_get_agent([weather_toolset, email_toolset, app_toolset(PROFILE_TOOLS)])
 ```
 
 See the profile tools in `apps/users/tools.py` for a complete example.
+
+### Restricting tools and agents
+
+To make a toolset available only to superusers, wrap it with `superuser_only`.
+The wrapped toolset can be given to any agent, and its tools are only offered to the model when the
+user running the agent is a superuser:
+
+```python
+from apps.ai.permissions import superuser_only
+
+email_toolset = superuser_only(FunctionToolset(tools=[send_email]))
+```
+
+To restrict a whole agent, update `AgentTypes.is_available_to` in `apps/ai/types.py`.
+By default, the admin agent is limited to superusers and every other agent is available to all users.
+This check is used everywhere a chat can start or resume, including the chat views, the websocket consumer,
+and when loading saved chats.
 
 ### Setting the agent model and keys
 
