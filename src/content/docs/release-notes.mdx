@@ -13,8 +13,8 @@ See the [Development Release Notes](/release-notes-dev/) for a preview of what's
 
 ## Version 2026.12
 
-This release merges the example chat and weather agents into a single assistant agent and tightens access control for AI agents and tools,
-along with upgraded Python dependencies and a handful of small fixes and type annotation cleanups.
+This release works towards unifying agents into a single agent experience,
+upgrades Python dependencies, and includes some small fixes and type annotation cleanups.
 
 ### Changes to AI functionality
 
@@ -24,7 +24,7 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - **Admin-only agents are now enforced everywhere a chat can start.** The new `AgentTypes.is_available_to(user)`
   check is used by the `start_chat` view, the websocket chat consumer, and `ChatSession`.
   This pattern makes it harder to accidentally expose superuser-only agents and tools to non-superusers.
-  - **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
+- **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
     Using this wrapper will add the tools if and only if the runtime user is a superuser,
     and can be used to extend the capabilities of a base agent for superusers only.
   - The email toolset is now superuser-only, so it can be given to the assistant agent without exposing it to other users,
@@ -33,8 +33,6 @@ a single agent experience for the entire app, instead of siloed agents on differ
   weather, email (superusers only), and user profile tools. It is the default agent for new chats.
   - The chat home page now has a single "New Chat" button instead of separate chat and agent buttons.
   - Existing "chat" and "weather" chats will keep working, and use the new assistant agent.
-- The AI chat and group chat websocket consumers now ignore non-text frames instead of raising an error.
-- The AI images example now shows an error when OpenAI returns no images, matching the Gemini behavior.
 
 ### Other changes
 
@@ -47,6 +45,8 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - Fixed an edge case bug so Ecommerce products with no default price in Stripe no longer cause an attribute error.
   The store page shows a blank price, and trying to purchase one raises a clear error.
 - Subscription pages now render a missing item price or next invoice date as blank.
+- The AI chat and group chat websocket consumers now ignore non-text frames instead of raising an error.
+- The AI images example now shows an error when OpenAI returns no images, matching the Gemini behavior.
 - The health check view's `get` handler is now async, matching the async view in `django-health-check`.
 - Admin classes now use `@admin.display` instead of setting attributes on the display functions.
 - The user locale middleware no longer sets the language cookie when no language is active.
@@ -54,7 +54,7 @@ a single agent experience for the entire app, instead of siloed agents on differ
 ### Upgrading
 
 - **Celery now requires Redis server 6.2 or later.** If you are running an old Redis you must upgrade it or pin `celery<5.7` and `kombu<5.7`.
-- If you use websockets and have customized `CHANNEL_LAYERS`, it's worth picking up the new `socket_timeout` value
+- If you use websockets and have customized `CHANNEL_LAYERS`, be sure you include the new `socket_timeout` value
   from `settings.py`, which avoids idle disconnects with the latest `redis-py`.
 
 *December 17, 2026*
