@@ -19,14 +19,14 @@ along with upgraded Python dependencies and a handful of small fixes and type an
 ### Changes to AI functionality
 
 The following changes make it easier to build what is the emerging best-practice/standard for in-app agents:
-a single agent experience for the entire app, instead of silo'd agents on different pages.
+a single agent experience for the entire app, instead of siloed agents on different pages.
 
 - **Admin-only agents are now enforced everywhere a chat can start.** The new `AgentTypes.is_available_to(user)`
   check is used by the `start_chat` view, the websocket chat consumer, and `ChatSession`.
-  This pattern makes it harder to accidentally expose superuser-only tools to non-superusers.
+  This pattern makes it harder to accidentally expose superuser-only agents and tools to non-superusers.
   - **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
-    Using this decorator will add the tools if and only if the runtime user is a superuser,
-    and can be used to extend the capabilities of a base agent for superusers-only.
+    Using this wrapper will add the tools if and only if the runtime user is a superuser,
+    and can be used to extend the capabilities of a base agent for superusers only.
   - The email toolset is now superuser-only, so it can be given to the assistant agent without exposing it to other users,
     who could theoretically abuse it by sending email from your app.
 - **The "chat" (no tools) and "weather" agent types were merged into a single `ASSISTANT` agent**, which has the
@@ -42,7 +42,7 @@ a single agent experience for the entire app, instead of silo'd agents on differ
   - sentry-sdk 3 removed the `django` extra, so the requirement is now `sentry-sdk` instead of `sentry-sdk[django]`.
   - Redis/Celery includes possible breaking behavior. See upgrade notes below.
 - **Assorted type annotation fixes** across the teams, subscriptions and ecommerce apps and their tests, made
-  while experimenting with replacying `mypy` with `ty`.
+  while experimenting with replacing `mypy` with `ty`.
   - `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
 - Fixed an edge case bug so Ecommerce products with no default price in Stripe no longer cause an attribute error.
   The store page shows a blank price, and trying to purchase one raises a clear error.
@@ -54,6 +54,8 @@ a single agent experience for the entire app, instead of silo'd agents on differ
 ### Upgrading
 
 - **Celery now requires Redis server 6.2 or later.** If you are running an old Redis you must upgrade it or pin `celery<5.7` and `kombu<5.7`.
+- If you use websockets and have customized `CHANNEL_LAYERS`, it's worth picking up the new `socket_timeout` value
+  from `settings.py`, which avoids idle disconnects with the latest `redis-py`.
 
 *December 17, 2026*
 
