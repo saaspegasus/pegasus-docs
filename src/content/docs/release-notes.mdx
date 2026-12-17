@@ -59,6 +59,14 @@ Chat.objects.filter(agent_type__in=["chat", "weather"]).update(agent_type="assis
   `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
 - The user locale middleware no longer sets the language cookie when no language is active.
 
+### Upgrading
+
+- **Celery now requires Redis server 6.2 or later.** Check your production version before deploying
+  (`redis-cli info server`). If it's older, upgrade Redis or pin `celery<5.7` and `kombu<5.7`.
+- **If you use websockets and have customized `CHANNEL_LAYERS`**, make sure you pick up the new `hosts` value in
+  `settings.py`: `"hosts": [{"address": REDIS_URL, "socket_timeout": 10}]`.
+  Without it, a new default timeout in `redis-py` 8 causes idle websockets to disconnect.
+
 *December 17, 2026*
 
 ## Version 2026.11.1
