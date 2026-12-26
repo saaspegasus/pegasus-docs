@@ -39,6 +39,9 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - **Upgraded Python dependencies**
   - sentry-sdk 3 removed the `django` extra, so the requirement is now `sentry-sdk` instead of `sentry-sdk[django]`.
   - Redis/Celery includes possible breaking behavior. See upgrade notes below.
+- **Added a Kamal pre-build hook that blocks deploys that don't match your git remote.** Deploys now fail if you have
+  uncommitted changes to tracked files or haven't pushed the commit you're deploying.
+  See the [Kamal docs](/deployment/kamal/#deploy-checks) for details. Thanks Geoff for suggesting!
 - **Assorted type annotation fixes** across the teams, subscriptions and ecommerce apps and their tests, made
   while experimenting with replacing `mypy` with `ty`.
   - `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
@@ -47,6 +50,8 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - Subscription pages now render a missing item price or next invoice date as blank.
 - The AI chat and group chat websocket consumers now ignore non-text frames instead of raising an error.
 - The AI images example now shows an error when OpenAI returns no images, matching the Gemini behavior.
+- The `update_profile` AI tool now returns an error when asked to change the language on a single-language site,
+  instead of reporting success without changing anything.
 - The health check view's `get` handler is now async, matching the async view in `django-health-check`.
 - Admin classes now use `@admin.display` instead of setting attributes on the display functions.
 - The user locale middleware no longer sets the language cookie when no language is active.

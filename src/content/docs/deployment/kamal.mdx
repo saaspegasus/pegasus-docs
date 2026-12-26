@@ -223,6 +223,11 @@ the initial deployment.
 
 The main command you will regularly run is `kamal deploy`, which will push new releases and configurations of your application.
 
+#### Deploy checks
+
+Pegasus includes a Kamal hook (`.kamal/hooks/pre-build`) that blocks deploys if you have uncommitted or unpushed changes.
+To deploy anyway, run `kamal deploy --skip-hooks`.
+
 ### Settings and Secrets
 
 Kamal builds use the `settings_production.py` file.
