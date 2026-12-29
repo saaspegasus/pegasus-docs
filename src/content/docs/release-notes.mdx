@@ -14,7 +14,7 @@ See the [Development Release Notes](/release-notes-dev/) for a preview of what's
 ## Version 2026.12
 
 This release works towards unifying agents into a single agent experience,
-upgrades Python dependencies, and includes some small fixes and type annotation cleanups.
+upgrades Python dependencies, and includes some security hardening, small fixes, and type annotation cleanups.
 
 ### Changes to AI functionality
 
@@ -42,6 +42,13 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - **Added a Kamal pre-build hook that blocks deploys that don't match your git remote.** Deploys now fail if you have
   uncommitted changes to tracked files or haven't pushed the commit you're deploying.
   See the [Kamal docs](/deployment/kamal/#deploy-checks) for details. Thanks Geoff for suggesting!
+- **Hardened team invitations** following an AI-assisted security audit.
+  - Accepting an invitation now requires a verified email address that matches the invitation.
+  - Signing up from an invitation now requires using the invited email address to join the team.
+  - Email addresses are now verified automatically on signup only when using the link from the invitation email.
+  - Pending invitations are now only visible to team admins.
+  - The invitations API no longer supports updates (`PUT` and `PATCH`).
+  - Invitation emails are now matched case-insensitively.
 - **Assorted type annotation fixes** across the teams, subscriptions and ecommerce apps and their tests, made
   while experimenting with replacing `mypy` with `ty`.
   - `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
@@ -61,6 +68,9 @@ a single agent experience for the entire app, instead of siloed agents on differ
 - **Celery now requires Redis server 6.2 or later.** If you are running an old Redis you must upgrade it or pin `celery<5.7` and `kombu<5.7`.
 - If you use websockets and have customized `CHANNEL_LAYERS`, be sure you include the new `socket_timeout` value
   from `settings.py`, which avoids idle disconnects with the latest `redis-py`.
+- If you use teams and have customized the invitation email templates, use `{{ accept_url }}` instead of
+  `{{ invitation.get_url }}` for the invitation link to keep verifying email addresses automatically on signup.
+  Existing links will still work without this change.
 
 *December 17, 2026*
 
