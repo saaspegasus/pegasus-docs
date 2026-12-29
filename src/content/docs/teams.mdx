@@ -191,6 +191,43 @@ class ATeamModelListView(LoginAndTeamRequiredMixin, ListView):
 
 See the example app for more details.
 
+### API permission classes
+
+If you use Django Rest Framework, Pegasus also includes permission classes for team-based APIs.
+These can be found in `apps.teams.permissions`.
+
+| Class | Use it for | Members | Admins |
+|---|---|---|---|
+| `TeamAdminPermissions` | Any API with a `team_slug` in the URL | No access | Full access |
+| `TeamModelAccessPermissions` | Models with a `team` field | Read-only | Read and edit |
+| `TeamAccessPermissions` | The `Team` model itself | Read-only | Read and edit |
+
+`TeamAdminPermissions` is the API equivalent of the `team_admin_required` decorator, and applies to every action.
+For example, this API lets team admins manage a team's projects:
+
+```python
+class ProjectViewSet(viewsets.ModelViewSet):
+    queryset = Project.objects.all()
+    serializer_class = ProjectSerializer
+    permission_classes = (IsAuthenticatedOrHasUserAPIKey, TeamAdminPermissions)
+
+    def get_queryset(self):
+        return self.queryset.filter(team=self.request.team)
+
+    def perform_create(self, serializer):
+        serializer.save(team=self.request.team)
+```
+
+List `TeamAdminPermissions` after the authentication class (`IsAuthenticatedOrHasUserAPIKey`, or `IsAuthenticated`
+if you aren't using API keys), and make `team` a read-only field in your serializer so it is always set from the URL.
+
+The other two classes only check permissions on individual objects, and Django Rest Framework
+[doesn't run those checks](https://www.django-rest-framework.org/api-guide/permissions/#limitations-of-object-level-permissions)
+when listing or creating objects. If you use them, you should also:
+
+- Limit `get_queryset` to teams the user belongs to, e.g. `Project.objects.filter(team__in=self.request.user.teams.all())`.
+- Check the user's role before creating an object, e.g. by calling `is_admin(self.request.user, team)` in `perform_create`.
+
 ### Template tags
 
 In addition to the decorators, you can also use template tags to check user / team access from a template.
