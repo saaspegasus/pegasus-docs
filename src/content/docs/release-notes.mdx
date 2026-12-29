@@ -49,6 +49,8 @@ a single agent experience for the entire app, instead of siloed agents on differ
   - Pending invitations are now only visible to team admins.
   - The invitations API no longer supports updates (`PUT` and `PATCH`).
   - Invitation emails are now matched case-insensitively.
+  - Added a `TeamAdminPermissions` class for restricting team-based APIs to team admins (now used by the invitations API).
+    See the new [API permission classes docs](/teams/#api-permission-classes) for details.
 - **Assorted type annotation fixes** across the teams, subscriptions and ecommerce apps and their tests, made
   while experimenting with replacing `mypy` with `ty`.
   - `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
