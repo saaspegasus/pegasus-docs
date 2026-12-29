@@ -11,6 +11,71 @@ See the [Development Release Notes](/release-notes-dev/) for a preview of what's
 </Aside>
 
 
+## Version 2026.12
+
+This release works towards unifying agents into a single agent experience,
+upgrades Python dependencies, and includes some security hardening, small fixes, and type annotation cleanups.
+
+### Changes to AI functionality
+
+The following changes make it easier to build what is the emerging best-practice/standard for in-app agents:
+a single agent experience for the entire app, instead of siloed agents on different pages.
+
+- **Admin-only agents are now enforced everywhere a chat can start.** The new `AgentTypes.is_available_to(user)`
+  check is used by the `start_chat` view, the websocket chat consumer, and `ChatSession`.
+  This pattern makes it harder to accidentally expose superuser-only agents and tools to non-superusers.
+- **Added a `superuser_only()` wrapper for toolsets** in `apps/ai/permissions.py`.
+    Using this wrapper will add the tools if and only if the runtime user is a superuser,
+    and can be used to extend the capabilities of a base agent for superusers only.
+  - The email toolset is now superuser-only, so it can be given to the assistant agent without exposing it to other users,
+    who could theoretically abuse it by sending email from your app.
+- **The "chat" (no tools) and "weather" agent types were merged into a single `ASSISTANT` agent**, which has the
+  weather, email (superusers only), and user profile tools. It is the default agent for new chats.
+  - The chat home page now has a single "New Chat" button instead of separate chat and agent buttons.
+  - Existing "chat" and "weather" chats will keep working, and use the new assistant agent.
+
+### Other changes
+
+- **Upgraded Python dependencies**
+  - sentry-sdk 3 removed the `django` extra, so the requirement is now `sentry-sdk` instead of `sentry-sdk[django]`.
+  - Redis/Celery includes possible breaking behavior. See upgrade notes below.
+- **Added a Kamal pre-build hook that blocks deploys that don't match your git remote.** Deploys now fail if you have
+  uncommitted changes to tracked files or haven't pushed the commit you're deploying.
+  See the [Kamal docs](/deployment/kamal/#deploy-checks) for details. Thanks Geoff for suggesting!
+- **Hardened team invitations** following an AI-assisted security audit.
+  - Accepting an invitation now requires a verified email address that matches the invitation.
+  - Signing up from an invitation now requires using the invited email address to join the team.
+  - Email addresses are now verified automatically on signup only when using the link from the invitation email.
+  - Pending invitations are now only visible to team admins.
+  - The invitations API no longer supports updates (`PUT` and `PATCH`).
+  - Invitation emails are now matched case-insensitively.
+  - Added a `TeamAdminPermissions` class for restricting team-based APIs to team admins (now used by the invitations API).
+    See the new [API permission classes docs](/teams/#api-permission-classes) for details.
+- **Assorted type annotation fixes** across the teams, subscriptions and ecommerce apps and their tests, made
+  while experimenting with replacing `mypy` with `ty`.
+  - `TeamScopedManager` is now generic over its model, so querysets from team-scoped models type-check correctly.
+- Fixed an edge case bug so Ecommerce products with no default price in Stripe no longer cause an attribute error.
+  The store page shows a blank price, and trying to purchase one raises a clear error.
+- Subscription pages now render a missing item price or next invoice date as blank.
+- The AI chat and group chat websocket consumers now ignore non-text frames instead of raising an error.
+- The AI images example now shows an error when OpenAI returns no images, matching the Gemini behavior.
+- The `update_profile` AI tool now returns an error when asked to change the language on a single-language site,
+  instead of reporting success without changing anything.
+- The health check view's `get` handler is now async, matching the async view in `django-health-check`.
+- Admin classes now use `@admin.display` instead of setting attributes on the display functions.
+- The user locale middleware no longer sets the language cookie when no language is active.
+
+### Upgrading
+
+- **Celery now requires Redis server 6.2 or later.** If you are running an old Redis you must upgrade it or pin `celery<5.7` and `kombu<5.7`.
+- If you use websockets and have customized `CHANNEL_LAYERS`, be sure you include the new `socket_timeout` value
+  from `settings.py`, which avoids idle disconnects with the latest `redis-py`.
+- If you use teams and have customized the invitation email templates, use `{{ accept_url }}` instead of
+  `{{ invitation.get_url }}` for the invitation link to keep verifying email addresses automatically on signup.
+  Existing links will still work without this change.
+
+*December 17, 2026*
+
 ## Version 2026.11.1
 
 SaaS Pegasus now has its own MCP server, and this release lets you add the same kind of MCP server to your own projects.
